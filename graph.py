@@ -9,7 +9,7 @@ from matplotlib.artist import Artist
 # ----------------------------
 n = 10             # number of vertices
 p = 0.4                # probability for random graph
-iterations = 20        # number of frames
+iterations = 10        # number of frames
 
 # ----------------------------
 # FIXED NODE POSITIONS
@@ -70,9 +70,10 @@ def update(frame) -> list[Artist]:
         font_color="white"
     )
 
-    # Draw edge labels showing adjacency weights (1 for existing edges)
-    edge_labels = {(u, v): int(A[u, v]) for u, v in G.edges()}
-    nx.draw_networkx_edge_labels(G, pos, edge_labels=edge_labels, ax=ax, font_color='black')
+    # Edge labels (weights) intentionally hidden. To show them again,
+    # uncomment the two lines below.
+    # edge_labels = {(u, v): int(A[u, v]) for u, v in G.edges()}
+    # nx.draw_networkx_edge_labels(G, pos, edge_labels=edge_labels, ax=ax, font_color='black')
 
     ax.set_title(f"Propagation iteration {frame}")
 
