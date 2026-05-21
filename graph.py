@@ -7,7 +7,7 @@ from matplotlib.artist import Artist
 # ----------------------------
 # PARAMETERS
 # ----------------------------
-n = 8                  # number of vertices
+n = 8             # number of vertices
 p = 0.4                # probability for random graph
 iterations = 20        # number of frames
 
