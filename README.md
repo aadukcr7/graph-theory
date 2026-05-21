@@ -1,50 +1,66 @@
-**Project Overview**
-- **Description:** Visualize how powers of a graph's adjacency matrix highlight the number of walks between vertices and how node "importance" (walk counts) evolves.
-- **Main file:** [graph.py](graph.py#L1-L200)
+# Graph propagation & visualization
 
-**What is being done**
-- **Generate graphs:** The script creates an Erdős–Rényi random graph each animation frame.
-- **Compute matrix powers:** For each frame k the adjacency matrix A is raised to the power k (A^k). Row sums of A^k count the number of walks of length k starting at each vertex.
-- **Color nodes by walk counts:** Row-sum weights are normalized and mapped to a colormap so node colors show relative walk counts.
-- **Animate:** A Matplotlib `FuncAnimation` shows how node colors evolve as k increases.
+This repository contains a small Python script that demonstrates propagation on a graph using a row-normalized adjacency matrix and visualizes the per-node values as a consistent colormap animation.
 
-**How it is being done**
-- **Libraries used:** `networkx` (graph generation and adjacency), `numpy` (matrix operations), `matplotlib` (drawing + animation).
-- **Fixed layout:** The initial spring layout is computed once so node positions remain stable between frames for easy visual comparison.
-- **Normalization:** Row-sums are normalized by the maximum row-sum to produce values in [0,1] for the colormap.
-- **Stabilization check:** The code compares node-color vectors between consecutive frames and prints when they stabilize.
+Main script: [graph.py](graph.py#L1)
 
-**Why this is useful**
-- Visual intuition: A^k encodes counts of walks of length k; visualizing row-sum evolution helps build intuition about connectivity, centrality, and how influence propagates through a network.
-- Educational demos: Useful for teaching graph theory, random graphs, and matrix-based interpretations of paths/walks.
+## What this project does
+- Builds a single Erdős–Rényi random graph (fixed for the whole run) and computes its adjacency matrix A.
+- Constructs the row-normalized matrix D^{-1} A (so each row sums to 1 for non-isolated nodes) and uses it to propagate a state vector x via x_{t+1} = D^{-1} A x_t.
+- Precomputes the propagated vectors for a user-defined number of iterations and animates the node values with Matplotlib, using a single global color range so colors are comparable between frames.
+- Edge weight labels are hidden by default; the code includes commented lines to re-enable them if desired.
 
-**Requirements**
-- Python 3.8+
-- Install dependencies:
+## Why this is useful
+- Demonstrates how local averaging / propagation spreads values through a network and how node scores evolve under repeated application of a (row-normalized) adjacency operator.
+- Provides a stable visual comparison across iterations by using a fixed graph, a fixed layout, and a global colormap range (vmin/vmax).
+
+## Implementation notes (how it works)
+- Graph: Erdős–Rényi random graph generated once at the top of the script. Node positions are computed using `nx.spring_layout` and kept fixed so nodes do not jump between frames.
+- Matrix math: The adjacency matrix A is converted to a NumPy array. The diagonal matrix D^{-1} is constructed safely (isolated nodes get zero row in D^{-1}), and A_norm = D^{-1} A is computed.
+- Propagation: An initial random state vector x0 is generated (seeded for reproducibility) and iteratively multiplied by A_norm to produce x_seq for all frames.
+- Visualization: Nodes are colored by their scalar value in each frame. A single `vmin`/`vmax` is used across frames so color corresponds to absolute value rather than per-frame relative value.
+
+## Requirements
+- Python 3.8 or later
+- Dependencies:
 
 ```bash
 pip install networkx matplotlib numpy
 # optional (to save GIFs): pip install pillow
 ```
 
-**Usage**
-- Run the animation:
+## Usage
+Run the animation (from the repository root):
 
 ```bash
-python graph.py
+python "c:\Users\kcaad\OneDrive\Desktop\graph theory\graph.py"
 ```
 
-- To save the animation as a GIF, uncomment or call the `ani.save(...)` line near the end of `graph.py`.
+To save the resulting animation as a GIF, uncomment the `ani.save(...)` line near the bottom of `graph.py` and ensure `pillow` is installed.
 
-**Quick configuration**
-- Edit the top parameters in `graph.py` to change:
-  - `n` (number of vertices)
-  - `p` (edge probability for Erdős–Rényi graph)
-  - `iterations` (number of animation frames / k values)
-  - `interval` in `FuncAnimation` (delay between frames in milliseconds)
+## Quick configuration
+- `n` — number of nodes
+- `p` — Erdős–Rényi edge probability
+- `iterations` — number of frames / propagation steps
+- `interval` — millisecond delay between frames in `FuncAnimation`
+- `seed` values — two seeds are used: one for graph layout and one for the initial random state vector; change them to make runs reproducible or different.
 
-**Notes & suggestions**
-- Currently the script generates a new random graph each frame but uses a fixed node layout derived from a single base graph. If you'd prefer to animate powers of a single fixed graph instead, replace the graph generation inside `update()` with the precomputed `base_graph`.
+## Options & extensions
+- Show edge weights: to display edge labels set the edge-label lines (near where `nx.draw_networkx_edge_labels` is commented) uncommented.
+- Alternate visualizations: if you instead want to visualize row-sums of A^k (walk counts of length k), that can be added as an alternate mode — the current script implements diffusion-style propagation (D^{-1} A).
+- Larger graphs: for larger `n` you may want to reduce node label size or disable labels for clarity.
 
-**License & attribution**
-- No license specified. Use and adapt freely for educational purposes.
+## Notes & caveats
+- Isolated nodes (degree 0) are given zero rows in D^{-1}; they therefore remain at zero during propagation.
+- The script seeds random generators to produce reproducible layouts and initial vectors. Remove the seeds to get different random instances on each run.
+
+## License
+No license is specified. Use and adapt the code for educational purposes. If you want a permissive license, add an `MIT` or `Apache-2.0` license file.
+
+---
+If you'd like, I can:
+1. Add an option that toggles between A^k (walk counts) and D^{-1}A propagation modes.
+2. Automatically save an animated GIF after rendering.
+3. Remove labels and optimize layout for larger graphs.
+
+Tell me which of these (if any) you want next and I will implement it.
