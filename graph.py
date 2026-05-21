@@ -2,6 +2,7 @@ import networkx as nx
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation
+from matplotlib.artist import Artist
 
 # ----------------------------
 # PARAMETERS
@@ -38,7 +39,7 @@ def get_vertex_colors(matrix_power):
     return weights / max_w
 
 
-def update(frame):
+def update(frame) -> list[Artist]:
     global previous_colors
 
     ax.clear()
@@ -63,7 +64,7 @@ def update(frame):
         ax=ax,
         with_labels=True,
         node_color=colors,
-        cmap=plt.cm.viridis,
+        cmap='viridis',
         node_size=700,
         font_color="white"
     )
@@ -76,6 +77,8 @@ def update(frame):
             print(f"Colors stabilized at iteration {k}")
 
     previous_colors = colors
+
+    return [*ax.collections, *ax.texts, *ax.lines, *ax.patches]
 
 
 # ----------------------------
