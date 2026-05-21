@@ -7,9 +7,9 @@ from matplotlib.artist import Artist
 # ----------------------------
 # PARAMETERS
 # ----------------------------
-n = 8             # number of vertices
+n = 10             # number of vertices
 p = 0.4                # probability for random graph
-iterations = 10        # number of frames
+iterations = 20        # number of frames
 
 # ----------------------------
 # FIXED NODE POSITIONS
@@ -75,14 +75,6 @@ def update(frame) -> list[Artist]:
     nx.draw_networkx_edge_labels(G, pos, edge_labels=edge_labels, ax=ax, font_color='black')
 
     ax.set_title(f"Propagation iteration {frame}")
-
-    # If all node values are (approximately) equal, stop the animation early
-    if np.allclose(current_x, np.full_like(current_x, current_x[0])):
-        print(f"All vertices same color at iteration {frame}. Stopping animation.")
-        try:
-            ani.event_source.stop()
-        except Exception as e:
-            print("Warning: could not stop animation:", e)
 
     return [*ax.collections, *ax.texts, *ax.lines, *ax.patches]
 
