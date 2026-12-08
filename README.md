@@ -32,9 +32,8 @@ pip install networkx matplotlib numpy
 ## Usage
 Run the animation (from the repository root):
 
-```bash
-python "c:\Users\kcaad\OneDrive\Desktop\graph theory\graph.py"
-```
+
+
 
 To save the resulting animation as a GIF, uncomment the `ani.save(...)` line near the bottom of `graph.py` and ensure `pillow` is installed.
 
